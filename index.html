@@ -601,6 +601,21 @@ img{-webkit-user-drag:none;user-drag:none;}
 .lg-logo.txt{line-height:1.2;}
 .lg-logo img{display:block;height:var(--lg-h,36px);width:auto;max-width:56%;object-fit:contain;}
 .lg-burger{width:26px;height:18px;background:linear-gradient(#f5d76e,#f5d76e) 0 0/100% 2px no-repeat,linear-gradient(#f5d76e,#f5d76e) 0 50%/100% 2px no-repeat,linear-gradient(#f5d76e,#f5d76e) 0 100%/100% 2px no-repeat;flex-shrink:0;}
+
+/* ===== CHAT: AKHIRI CHAT & PENANDA ===== */
+.end-chat-btn { margin-left: auto; display: none; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 8px; font-size: 12px; font-weight: 700; color: var(--red); background: rgba(239,100,100,.12); border: 1px solid rgba(239,100,100,.5); }
+.chat-sys { align-self: center; max-width: 92%; text-align: center; padding: 8px 14px; border-radius: 10px; font-size: 11.5px; line-height: 1.5; color: var(--muted); background: rgba(255,255,255,.05); border: 1px dashed var(--border); }
+.chat-sys b { display: block; color: var(--text); font-size: 12px; }
+.chat-sys.start { border-color: rgba(212,175,55,.5); }
+.chat-sys.start b { color: #f5d76e; }
+.chat-sys.end { border-color: rgba(239,100,100,.45); }
+.chat-sys.end b { color: var(--red); }
+.chat-window-input.locked { opacity: .45; pointer-events: none; }
+.bt-total { padding: 12px; border-radius: 10px; margin-bottom: 12px; background: var(--panel2); border: 1px solid var(--border); font-size: 12.5px; color: var(--muted); }
+.bt-total b { color: var(--text); font-size: 15px; }
+.bt-sec { font-size: 12px; font-weight: 700; letter-spacing: .6px; color: #f5d76e; margin: 14px 0 8px; }
+.bt-trx { display: flex; justify-content: space-between; gap: 10px; padding: 9px 2px; border-bottom: 1px solid var(--border); font-size: 12px; }
+.bt-trx small { display: block; color: var(--muted); font-size: 10.5px; }
 </style>
 </head>
 <body>
@@ -657,6 +672,10 @@ img{-webkit-user-drag:none;user-drag:none;}
       <div class="nav-item" data-nav="logo" onclick="switchTab('logo')">
         <svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
         <span>Logo</span>
+      </div>
+      <div class="nav-item" data-nav="buktitf" onclick="switchTab('buktitf')">
+        <svg viewBox="0 0 24 24"><path d="M19.5 3.5L18 2l-1.5 1.5L15 2l-1.5 1.5L12 2l-1.5 1.5L9 2 7.5 3.5 6 2v14H3v3c0 1.66 1.34 3 3 3h12c1.66 0 3-1.34 3-3V2l-1.5 1.5zM19 19c0 .55-.45 1-1 1s-1-.45-1-1v-3H8V5h11v14z"/></svg>
+        <span>Bukti TF User</span>
       </div>
       <div class="nav-item" data-nav="banners" onclick="switchTab('banners')">
         <svg class="" viewBox="0 0 24 24"><path d="M7 19h10V4H7v15zm-5-2h4V6H2v11zM18 6v11h4V6h-4z"/></svg>
@@ -903,6 +922,20 @@ img{-webkit-user-drag:none;user-drag:none;}
       </div>
     </section>
 
+    <section class="page" id="content-buktitf">
+      <div class="games-grid">
+        <div class="panel">
+          <div class="panel-title">Daftar User <span class="hint" id="btCount"></span></div>
+          <input type="text" id="btSearch" placeholder="Cari user..." oninput="renderBuktiUsers()" style="width:100%;margin-bottom:10px;">
+          <div id="btUsers"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-title" id="btTitle">Riwayat Bukti Transfer</div>
+          <div id="btDetail"><div class="hint-note">Pilih salah satu user di daftar untuk melihat riwayat transaksi dan bukti transfernya.</div></div>
+        </div>
+      </div>
+    </section>
+
     <section class="page" id="content-gamestatus">
       <div class="panel">
         <div class="panel-title">ON / OFF Game <span class="hint" id="gsCount"></span></div>
@@ -984,6 +1017,7 @@ img{-webkit-user-drag:none;user-drag:none;}
             <div class="seg">
               <button type="button" class="on" id="bnTypeBanner" onclick="setBnType('banner')">Banner Slider</button>
               <button type="button" id="bnTypeIklan" onclick="setBnType('iklan')">Popup Iklan</button>
+              <button type="button" id="bnTypeDeposit" onclick="setBnType('deposit')">Banner Deposit</button>
             </div>
             <p class="hint-note" id="bnTypeHint"></p>
           </div>
@@ -1000,11 +1034,17 @@ img{-webkit-user-drag:none;user-drag:none;}
             </div>
             <div class="gm-prev" id="bnPreview"><img id="bnPreviewImg" alt=""></div>
           </div>
+          <div class="form-group" id="bnLinkGroup" style="margin-bottom:12px;display:none;">
+            <label>Link Tujuan (saat iklan ditekan)</label>
+            <input type="text" id="bnLink" placeholder="https://web-tujuan.com">
+            <p class="hint-note">Opsional. Kalau diisi, pemain yang menekan iklan dibawa ke web ini.</p>
+          </div>
           <button class="save-btn" id="btnAddBanner" onclick="addBanner()">TAMBAH</button>
         </div>
         <div style="display:flex;flex-direction:column;gap:16px;">
           <div class="panel"><div class="panel-title">Banner Slider <span class="hint" id="bnCountBanner"></span></div><div class="bn-grid" id="bnListBanner"></div></div>
           <div class="panel"><div class="panel-title">Popup Iklan <span class="hint" id="bnCountIklan"></span></div><div class="bn-grid" id="bnListIklan"></div></div>
+          <div class="panel"><div class="panel-title">Banner Halaman Deposit <span class="hint" id="bnCountDeposit"></span></div><div class="bn-grid" id="bnListDeposit"></div></div>
         </div>
       </div>
     </section>
@@ -1160,6 +1200,7 @@ img{-webkit-user-drag:none;user-drag:none;}
               <h3 id="chatWindowUsername">Pilih percakapan</h3>
               <p id="chatHeaderStatus"><span class="dot-online"></span> Online</p>
             </div>
+            <button class="end-chat-btn" id="btnEndChat" onclick="endChatAdmin()">Akhiri Chat</button>
           </div>
           <div class="chat-window-messages" id="chatWindowMessages">
             <div class="chat-placeholder">Pilih pengguna di sebelah kiri untuk memulai percakapan.</div>
@@ -1388,6 +1429,7 @@ var PAGE_META = {
     gamestatus:{ title: 'ON / OFF Game', desc: 'Aktifkan atau matikan game di web utama' },
     logo:      { title: 'Logo', desc: 'Atur logo di header web utama' },
     photos:    { title: 'Photo Setting', desc: 'Atur semua foto yang tampil di web utama' },
+    buktitf:   { title: 'Bukti TF User', desc: 'Riwayat transaksi dan bukti transfer tiap user' },
     banners:   { title: 'Banner & Iklan', desc: 'Tambah atau hapus banner slider dan popup iklan' },
     menus:     { title: 'Menu Web', desc: 'Tambah atau hapus menu di web utama (Home, Crash, dll)' },
     inbox:     { title: 'Inbox Permintaan', desc: 'Proses deposit dan withdraw masuk' },
@@ -1418,6 +1460,7 @@ function switchTab(tab) {
     if (tab === 'games') { loadGames(); loadMenus(); loadRows(); }
     if (tab === 'rows') loadRowsPage();
     if (tab === 'banners') loadBanners();
+    if (tab === 'buktitf') loadBuktiTf();
     if (tab === 'menus') loadMenusPage();
     if (tab === 'photos') loadPhotos();
     if (tab === 'logo') loadLogo();
@@ -2285,6 +2328,10 @@ async function approveDeposit(pendingId) {
         });
         if (res.error) throw res.error;
 
+        try {
+            var bt = await supabase.from('bukti_tf').insert({ username: getPendingUser(p), nominal: getPendingNominal(p), bukti_url: p.bukti_url || '', type: 'deposit' });
+            if (bt.error) showNotif('Bukti belum tersimpan: ' + bt.error.message + ' (jalankan SQL)', 'error');
+        } catch (e) {}
         await ensurePendingDeleted(p.id);
         await supabase.from('transactions').insert({ 
             username: getPendingUser(p), type: 'deposit', 
@@ -2484,16 +2531,16 @@ function renderChatList(list) {
 
     var html = '';
     filtered.forEach(function(c) {
-        var preview = c.last_message || '';
+        var preview = markerPreview(c.last_message || '');
         var isImg = preview.indexOf('[IMG]') === 0;
         if (isImg) preview = 'Foto';
         if (preview.length > 34) preview = preview.substring(0, 34) + '…';
         var isUnreplied = c.last_from === 'user';
 
         html += '<div class="chat-user-item' + (currentChatUser === c.username ? ' active' : '') + (isUnreplied ? ' is-unreplied' : '') + '" onclick="openChatWindow(\'' + escapeSingleQuote(c.username) + '\')">' +
-            '<div class="chat-user-avatar">' + c.username.charAt(0).toUpperCase() + '</div>' +
+            '<div class="chat-user-avatar">' + dispUser(c.username).charAt(0).toUpperCase() + '</div>' +
             '<div class="chat-user-info">' +
-            '<h3>' + escapeHtml(c.username) + '</h3>' +
+            '<h3>' + escapeHtml(dispUser(c.username)) + '</h3>' +
             '<p>' + escapeHtml(preview) + '</p>' +
             '<span class="chat-status-badge ' + (isUnreplied ? 'unreplied' : 'replied') + '">' + (isUnreplied ? 'Belum Dibalas' : 'Sudah Dibalas') + '</span>' +
             '</div>' +
@@ -2509,8 +2556,8 @@ function escapeSingleQuote(s) {
 
 function openChatWindow(user) {
     currentChatUser = user;
-    document.getElementById('chatWindowUsername').innerText = user;
-    document.getElementById('chatHeaderAvatar').innerText = user.charAt(0).toUpperCase();
+    document.getElementById('chatWindowUsername').innerText = dispUser(user);
+    document.getElementById('chatHeaderAvatar').innerText = dispUser(user).charAt(0).toUpperCase();
     loadChatMessages();
     if (chatWindowInterval) clearInterval(chatWindowInterval);
     chatWindowInterval = setInterval(loadChatMessages, 3000);
@@ -2524,38 +2571,72 @@ function closeChatWindow() {
     loadChatList();
 }
 
+var currentChatEnded = false;
+function dispUser(u) { return /^lupa_/.test(String(u || '')) ? 'User Lupa Password' : u; }
+function markerPreview(m) {
+    m = String(m || '');
+    if (m.indexOf('[[START]]') === 0) return 'Chat baru - ' + m.substring(9).trim();
+    if (m.indexOf('[[END]]') === 0) return 'Chat diakhiri';
+    return m;
+}
+function applyChatState(hasMarker, lastMarker) {
+    var active = !hasMarker || lastMarker === 'start';
+    currentChatEnded = !active;
+    document.getElementById('btnEndChat').style.display = (hasMarker && lastMarker === 'start') ? 'inline-flex' : 'none';
+    var box = document.querySelector('.chat-window-input'); if (box) box.classList.toggle('locked', !active);
+    var inp = document.getElementById('chatWindowInput'); if (inp) inp.placeholder = active ? 'Balas pesan...' : 'Chat telah diakhiri';
+    var st = document.getElementById('chatHeaderStatus'); if (st) st.innerHTML = active ? '<span class="dot-online"></span> Online' : 'Chat diakhiri';
+}
 async function loadChatMessages() {
     if (!currentChatUser) return;
     var res = await supabase.from('chats').select('*').eq('username', currentChatUser).order('tanggal', { ascending: true });
-
     var container = document.getElementById('chatWindowMessages');
-    container.innerHTML = '';
-    if (!res.data || res.data.length === 0) {
-        container.innerHTML = '<div class="chat-placeholder">Belum ada pesan</div>';
-        return;
-    }
-    res.data.forEach(function(c) {
-        var cls = c.from_user === 'user' ? 'user' : 'admin';
+    var data = res.data || [];
+    if (data.length === 0) { container.innerHTML = '<div class="chat-placeholder">Belum ada pesan</div>'; applyChatState(false, ''); return; }
+    var html = '', hasMarker = false, lastMarker = '';
+    data.forEach(function(c) {
         var msg = c.message || '';
+        if (msg.indexOf('[[START]]') === 0) {
+            hasMarker = true; lastMarker = 'start';
+            html += '<div class="chat-sys start"><b>Chat dimulai</b>' + escapeHtml(msg.substring(9).trim()) + '</div>';
+            return;
+        }
+        if (msg.indexOf('[[END]]') === 0) {
+            hasMarker = true; lastMarker = 'end';
+            html += '<div class="chat-sys end"><b>Chat diakhiri</b>' + escapeHtml(msg.substring(7).trim()) + '</div>';
+            return;
+        }
+        var cls = c.from_user === 'user' ? 'user' : 'admin';
         if (msg.indexOf('[IMG]') === 0) {
-            var src = msg.substring(5);
-            container.innerHTML += '<div class="chat-msg ' + cls + ' img-only">' +
-                '<img src="' + escAttr(src) + '" class="chat-img" onclick="openFullscreen(this.src)" alt="Foto">' +
+            html += '<div class="chat-msg ' + cls + ' img-only">' +
+                '<img src="' + escAttr(msg.substring(5)) + '" class="chat-img" onclick="openFullscreen(this.src)" alt="Foto">' +
                 '<span class="time">' + (c.time || '') + '</span></div>';
         } else {
-            container.innerHTML += '<div class="chat-msg ' + cls + '">' + escapeHtml(msg) + '<span class="time">' + (c.time || '') + '</span></div>';
+            html += '<div class="chat-msg ' + cls + '">' + escapeHtml(msg) + '<span class="time">' + (c.time || '') + '</span></div>';
         }
     });
+    container.innerHTML = html;
     container.scrollTop = container.scrollHeight;
-
+    applyChatState(hasMarker, lastMarker);
     try {
         await supabase.from('chats').update({ read_status: true })
             .eq('username', currentChatUser).eq('from_user', 'user').eq('read_status', false);
     } catch (e) {}
 }
+async function endChatAdmin() {
+    if (!currentChatUser) return;
+    if (!confirm('Akhiri chat dengan ' + dispUser(currentChatUser) + '?\nPengguna tidak bisa mengirim pesan lagi sampai memulai chat baru.')) return;
+    var now = new Date();
+    var t = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    var res = await supabase.from('chats').insert({ username: currentChatUser, from_user: 'admin', message: '[[END]] Chat diakhiri oleh admin', time: t, read_status: true });
+    if (res.error) { showNotif('Gagal: ' + res.error.message, 'error'); return; }
+    showNotif('Chat diakhiri', 'success');
+    loadChatMessages(); loadChatList();
+}
 
 async function sendAdminChat() {
     if (!currentChatUser) { showNotif('Pilih percakapan dulu', 'error'); return; }
+    if (currentChatEnded) { showNotif('Chat sudah diakhiri', 'error'); return; }
     var input = document.getElementById('chatWindowInput');
     var msg = input.value.trim();
     if (!msg && !pendingChatImage) return;
@@ -2705,10 +2786,11 @@ async function loadActivity() {
         if (isUnreplied) unrepliedCount++;
         var descText = escapeHtml(last.message || '');
         if (descText.indexOf('[IMG]') === 0) descText = 'Foto';
+        descText = markerPreview(descText);
         items.push({
             kind: 'chat',
             username: user,
-            title: (isUnreplied ? 'Pesan Baru dari ' : 'Percakapan dengan ') + user,
+            title: (isUnreplied ? 'Pesan Baru dari ' : 'Percakapan dengan ') + dispUser(user),
             desc: descText,
             time: new Date(last.tanggal).toLocaleString('id-ID'),
             rawTime: new Date(last.tanggal),
@@ -2789,8 +2871,9 @@ async function pollForNewMessages() {
                 var preview = (latest.message || '').substring(0, 55);
                 if ((latest.message || '').indexOf('[IMG]') === 0) preview = 'Foto';
                 else if ((latest.message || '').length > 55) preview += '…';
-                showNotif('' + latest.username + ': ' + preview, 'success');
-                sendSystemNotif('Chat baru — ' + latest.username, preview, 'chat-' + latest.username);
+                preview = markerPreview(preview);
+                showNotif(dispUser(latest.username) + ': ' + preview, 'success');
+                sendSystemNotif('Chat baru — ' + dispUser(latest.username), preview, 'chat-' + latest.username);
             }
             lastChatTimestamp = newest.tanggal;
             loadChatList();
@@ -2983,9 +3066,14 @@ function setBnType(t) {
     bnType = t;
     document.getElementById('bnTypeBanner').classList.toggle('on', t === 'banner');
     document.getElementById('bnTypeIklan').classList.toggle('on', t === 'iklan');
-    document.getElementById('bnTypeHint').innerText = t === 'banner'
-        ? 'Banner = gambar geser otomatis di atas halaman Home (ideal 1200x500).'
-        : 'Iklan = popup yang muncul setiap web utama dibuka / di-refresh (ideal 3:4 atau 1:1).';
+    document.getElementById('bnTypeDeposit').classList.toggle('on', t === 'deposit');
+    var hints = {
+        banner: 'Banner = gambar geser otomatis di atas halaman Home (ideal 1200x500).',
+        iklan: 'Iklan = popup yang muncul setiap web utama dibuka / di-refresh (ideal 3:4 atau 1:1).',
+        deposit: 'Banner Deposit = gambar promo di halaman Deposit web utama, tampil sebelum pemain memilih nominal (ideal 800x400).'
+    };
+    document.getElementById('bnTypeHint').innerText = hints[t] || '';
+    var lg = document.getElementById('bnLinkGroup'); if (lg) lg.style.display = t === 'iklan' ? 'block' : 'none';
 }
 function setBnMode(m) {
     bnMode = m;
@@ -3020,17 +3108,31 @@ async function loadBanners() {
     renderBanners();
 }
 function renderBanners() {
-    ['banner', 'iklan'].forEach(function(type) {
+    ['banner', 'iklan', 'deposit'].forEach(function(type) {
         var list = bnItems.filter(function(x) { return x.type === type; });
-        var cap = type === 'banner' ? 'Banner' : 'Iklan';
+        var cap = type === 'banner' ? 'Banner' : (type === 'iklan' ? 'Iklan' : 'Deposit');
         document.getElementById('bnCount' + cap).innerText = list.length + ' item';
         var root = document.getElementById('bnList' + cap);
         if (list.length === 0) { root.innerHTML = '<div class="hint-note" style="grid-column:1/-1;">Belum ada ' + cap.toLowerCase() + '. Tambahkan lewat form.</div>'; return; }
         root.innerHTML = list.map(function(x, i) {
-            return '<div class="bn-card"><div class="bn-thumb ' + (type === 'iklan' ? 'tall' : '') + '"><img src="' + escAttr(x.image_url) + '" alt="" onerror="this.parentNode.innerHTML=\'<span class=hint-note>Gagal dimuat</span>\'"></div>' +
-                '<div class="bn-meta"><span>' + cap + ' ' + (i + 1) + '</span><button class="icon-btn red" title="Hapus" onclick="deleteBanner(' + x.id + ')"><svg viewBox="0 0 24 24"><path d="' + P_TRASH + '"/></svg></button></div></div>';
+            var linkRow = type === 'iklan' ? '<div class="hint-note" style="margin-top:6px;word-break:break-all;">' + (x.link_url ? 'Link: ' + escAttr(x.link_url) : 'Belum ada link') + '</div>' : '';
+            var editBtn = type === 'iklan' ? '<button class="icon-btn" title="Ubah link" onclick="editBannerLink(' + x.id + ')"><svg viewBox="0 0 24 24"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/></svg></button>' : '';
+            return '<div class="bn-card"><div class="bn-thumb ' + (type === 'iklan' ? 'tall' : '') + '"><img src="' + escAttr(x.image_url) + '" alt="" onerror="this.parentNode.innerHTML=\'<span class=hint-note>Gagal dimuat</span>\'"></div>' + linkRow +
+                '<div class="bn-meta"><span>' + cap + ' ' + (i + 1) + '</span><span style="display:flex;gap:6px;">' + editBtn + '<button class="icon-btn red" title="Hapus" onclick="deleteBanner(' + x.id + ')"><svg viewBox="0 0 24 24"><path d="' + P_TRASH + '"/></svg></button></span></div></div>';
         }).join('');
     });
+}
+async function editBannerLink(id) {
+    var it = bnItems.find(function(x) { return x.id === id; });
+    if (!it) return;
+    var v = prompt('Link tujuan iklan (kosongkan untuk menghapus link):', it.link_url || '');
+    if (v === null) return;
+    v = v.trim();
+    if (v && !/^https?:\/\//i.test(v)) { showNotif('Link harus diawali http:// atau https://', 'error'); return; }
+    var res = await supabase.from('site_banners').update({ link_url: v || null }).eq('id', id);
+    if (res.error) { showNotif('Gagal simpan link: ' + res.error.message + ' (jalankan SQL kolom link_url)', 'error'); return; }
+    showNotif('Link iklan disimpan', 'success');
+    loadBanners();
 }
 async function addBanner() {
     if (!bnTableOk) { showNotif('Jalankan SQL dulu (tabel site_banners belum ada)', 'error'); return; }
@@ -3038,6 +3140,11 @@ async function addBanner() {
     var url = '';
     try {
         btn.disabled = true; btn.innerText = 'MEMPROSES...';
+        var link = '';
+        if (bnType === 'iklan') {
+            link = document.getElementById('bnLink').value.trim();
+            if (link && !/^https?:\/\//i.test(link)) { showNotif('Link harus diawali http:// atau https://', 'error'); return; }
+        }
         if (bnMode === 'file') {
             var f = document.getElementById('bnFile').files[0];
             if (!f) { showNotif('Pilih foto dari HP dulu', 'error'); return; }
@@ -3048,13 +3155,16 @@ async function addBanner() {
             if (!/^https?:\/\//i.test(url)) { showNotif('URL harus diawali http:// atau https://', 'error'); return; }
         }
         var maxOrder = bnItems.filter(function(x) { return x.type === bnType; }).reduce(function(m, x) { return Math.max(m, x.sort_order || 0); }, 0);
-        var res = await supabase.from('site_banners').insert({ type: bnType, image_url: url, sort_order: maxOrder + 1 });
+        var row = { type: bnType, image_url: url, sort_order: maxOrder + 1 };
+        if (link) row.link_url = link;
+        var res = await supabase.from('site_banners').insert(row);
         if (res.error) throw res.error;
         document.getElementById('bnUrl').value = ''; document.getElementById('bnFile').value = '';
+        document.getElementById('bnLink').value = '';
         document.getElementById('bnFileName').innerText = ''; document.getElementById('bnPreview').style.display = 'none';
-        showNotif((bnType === 'banner' ? 'Banner' : 'Iklan') + ' ditambahkan', 'success');
+        showNotif((bnType === 'banner' ? 'Banner' : bnType === 'iklan' ? 'Iklan' : 'Banner deposit') + ' ditambahkan', 'success');
         loadBanners();
-    } catch (e) { showNotif('Gagal tambah: ' + e.message, 'error'); }
+    } catch (e) { showNotif('Gagal tambah: ' + e.message + (String(e.message).indexOf('link_url') !== -1 ? ' (jalankan SQL kolom link_url)' : ''), 'error'); }
     finally { btn.disabled = false; btn.innerText = 'TAMBAH'; }
 }
 async function deleteBanner(id) {
@@ -3319,6 +3429,66 @@ async function deleteLogo() {
         showNotif('Logo dihapus', 'success');
         await loadLogo();
     } catch (e) { showNotif('Gagal hapus logo: ' + e.message, 'error'); }
+}
+
+
+/* ================= BUKTI TF USER ================= */
+var btRows = [], btSel = '';
+async function loadBuktiTf() {
+    try {
+        var r = await supabase.from('bukti_tf').select('*').order('created_at', { ascending: false });
+        if (r.error) throw r.error;
+        btRows = r.data || [];
+    } catch (e) {
+        btRows = [];
+        showNotif('Gagal load Bukti TF: ' + e.message + ' (sudah jalankan SQL?)', 'error');
+    }
+    renderBuktiUsers();
+    if (btSel) openBuktiUser(btSel);
+}
+function renderBuktiUsers() {
+    var q = (document.getElementById('btSearch').value || '').toLowerCase();
+    var by = {};
+    btRows.forEach(function(x) {
+        var u = x.username;
+        if (!by[u]) by[u] = { u: u, n: 0, total: 0, last: x.created_at };
+        by[u].n++; by[u].total += Number(x.nominal) || 0;
+    });
+    var list = Object.keys(by).map(function(k) { return by[k]; }).filter(function(b) { return !q || b.u.toLowerCase().indexOf(q) !== -1; });
+    list.sort(function(a, b) { return new Date(b.last) - new Date(a.last); });
+    document.getElementById('btCount').innerText = list.length + ' user';
+    var root = document.getElementById('btUsers');
+    if (list.length === 0) { root.innerHTML = '<div class="hint-note">Belum ada bukti transfer yang disetujui.</div>'; return; }
+    root.innerHTML = list.map(function(b) {
+        return '<div class="mn-row" style="cursor:pointer;' + (b.u === btSel ? 'border-color:#d4af37;' : '') + '" onclick="openBuktiUser(\'' + escapeSingleQuote(b.u) + '\')">' +
+            '<div class="mn-info"><b>' + escapeHtml(b.u) + '</b><span>' + b.n + ' bukti &middot; ' + formatRupiah(b.total) + '</span></div></div>';
+    }).join('');
+}
+async function openBuktiUser(u) {
+    btSel = u;
+    renderBuktiUsers();
+    document.getElementById('btTitle').innerText = 'Riwayat: ' + u;
+    var mine = btRows.filter(function(x) { return x.username === u; });
+    var total = mine.reduce(function(s, x) { return s + (Number(x.nominal) || 0); }, 0);
+    var trx = [];
+    try {
+        var r = await supabase.from('transactions').select('*').eq('username', u).order('waktu', { ascending: false }).limit(100);
+        if (!r.error) trx = r.data || [];
+    } catch (e) {}
+    var html = '<div class="bt-total">Total deposit disetujui<br><b>' + formatRupiah(total) + '</b> &middot; ' + mine.length + ' kali</div>';
+    html += '<div class="bt-sec">BUKTI TRANSFER</div><div class="bn-grid">';
+    html += mine.map(function(x) {
+        var d = x.created_at ? new Date(x.created_at).toLocaleString('id-ID') : '-';
+        var img = x.bukti_url ? '<img src="' + escAttr(x.bukti_url) + '" alt="Bukti" style="cursor:pointer;" onclick="openFullscreen(this.src)">' : '<span class="hint-note">Tanpa bukti</span>';
+        return '<div class="bn-card"><div class="bn-thumb tall">' + img + '</div><div class="bn-meta"><span>' + formatRupiah(x.nominal) + '</span><span>' + d + '</span></div></div>';
+    }).join('') + '</div>';
+    html += '<div class="bt-sec">RIWAYAT TRANSAKSI</div>';
+    if (trx.length === 0) html += '<div class="hint-note">Belum ada transaksi.</div>';
+    html += trx.map(function(t) {
+        var d = t.waktu ? new Date(t.waktu).toLocaleString('id-ID') : '-';
+        return '<div class="bt-trx"><div>' + escapeHtml(t.pesan || t.type || '-') + '<small>' + d + '</small></div><b>' + formatRupiah(t.nominal || 0) + '</b></div>';
+    }).join('');
+    document.getElementById('btDetail').innerHTML = html;
 }
 
 /* ================= INIT: HP / LAPTOP, ANTI ZOOM ================= */
